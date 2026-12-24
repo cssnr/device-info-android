@@ -8,6 +8,7 @@ import androidx.datastore.preferences.core.Preferences
 import androidx.datastore.preferences.core.booleanPreferencesKey
 import androidx.datastore.preferences.core.edit
 import androidx.datastore.preferences.core.floatPreferencesKey
+import androidx.datastore.preferences.core.stringPreferencesKey
 import androidx.datastore.preferences.preferencesDataStore
 import kotlinx.coroutines.channels.awaitClose
 import kotlinx.coroutines.flow.Flow
@@ -16,11 +17,24 @@ import kotlinx.coroutines.flow.map
 
 private val Context.settingsDataStore: DataStore<Preferences> by preferencesDataStore(name = "settings")
 
+enum class ThemeMode {
+    SYSTEM,
+    DARK,
+    LIGHT;
+
+    companion object {
+        fun fromName(name: String?): ThemeMode =
+            entries.firstOrNull { it.name == name } ?: SYSTEM
+    }
+}
+
 class SettingsRepository(private val context: Context) {
 
     private object Keys {
         val DYNAMIC_COLOR = booleanPreferencesKey("dynamic_color")
         val SEED_HUE = floatPreferencesKey("seed_hue")
+        val THEME_MODE = stringPreferencesKey("theme_mode")
+        val PURE_BLACK = booleanPreferencesKey("pure_black")
         val COPY_KEY_AND_VALUE = booleanPreferencesKey("copy_key_and_value")
         const val CRASH_REPORTING = "acra.enable"
         const val CRASH_DISABLE_COUNT = "ui_acra_disable_count"
@@ -39,6 +53,14 @@ class SettingsRepository(private val context: Context) {
 
     val seedHue: Flow<Float> = context.settingsDataStore.data
         .map { preferences -> preferences[Keys.SEED_HUE] ?: DEFAULT_SEED_HUE }
+
+    val themeMode: Flow<ThemeMode> = context.settingsDataStore.data
+        .map { preferences ->
+            ThemeMode.fromName(preferences[Keys.THEME_MODE])
+        }
+
+    val pureBlack: Flow<Boolean> = context.settingsDataStore.data
+        .map { preferences -> preferences[Keys.PURE_BLACK] ?: false }
 
     // Defaults to true, so a tap copies the same `Label: Value` line the copy and share buttons
     // produce. That is the more useful default because a row on its own is usually being pasted
@@ -77,6 +99,18 @@ class SettingsRepository(private val context: Context) {
     suspend fun setSeedHue(hue: Float) {
         context.settingsDataStore.edit { preferences ->
             preferences[Keys.SEED_HUE] = hue
+        }
+    }
+
+    suspend fun setThemeMode(mode: ThemeMode) {
+        context.settingsDataStore.edit { preferences ->
+            preferences[Keys.THEME_MODE] = mode.name
+        }
+    }
+
+    suspend fun setPureBlack(enabled: Boolean) {
+        context.settingsDataStore.edit { preferences ->
+            preferences[Keys.PURE_BLACK] = enabled
         }
     }
 

@@ -13,6 +13,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import org.cssnr.deviceinfo.data.SettingsRepository
+import org.cssnr.deviceinfo.data.ThemeMode
 import org.cssnr.deviceinfo.ui.DeviceInfoApp
 import org.cssnr.deviceinfo.ui.theme.DeviceInfoTheme
 
@@ -28,6 +29,8 @@ class MainActivity : ComponentActivity() {
             DeviceInfoTheme(
                 dynamic = settings?.dynamicColor ?: true,
                 seedHue = settings?.seedHue ?: SettingsRepository.DEFAULT_SEED_HUE,
+                themeMode = settings?.themeMode ?: ThemeMode.SYSTEM,
+                pureBlack = settings?.pureBlack ?: false,
             ) {
                 Surface(modifier = Modifier.fillMaxSize()) {
                     DeviceInfoApp()
