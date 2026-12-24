@@ -105,6 +105,13 @@
     <string name="settings_copy_key_and_value_summary">Tapping Copies both Key and Value</string>
     <string name="settings_group_appearance">Appearance</string>
     <string name="settings_group_debug">Debug</string>
+    <string name="settings_theme_mode">Theme</string>
+    <string name="settings_theme_mode_summary">Choose light, dark, or follow system</string>
+    <string name="settings_theme_system">System</string>
+    <string name="settings_theme_dark">Dark</string>
+    <string name="settings_theme_light">Light</string>
+    <string name="settings_pure_black">Pure Black</string>
+    <string name="settings_pure_black_summary">True black background (OLED)</string>
     <string name="settings_dynamic_color">Dynamic Theme</string>
     <string name="settings_dynamic_color_summary">Follow your system theme</string>
 
