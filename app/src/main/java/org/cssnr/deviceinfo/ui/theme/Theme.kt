@@ -1,5 +1,6 @@
 package org.cssnr.deviceinfo.ui.theme
 
+import android.content.res.Resources
 import android.os.Build
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.material3.ColorScheme
@@ -36,12 +37,23 @@ val dynamicColorSupported: Boolean
  */
 @Composable
 fun colorSchemeFor(dynamic: Boolean, seedColor: Color, darkTheme: Boolean): ColorScheme {
-    return if (dynamic && dynamicColorSupported) {
+    if (dynamic && dynamicColorSupported) {
         val context = LocalContext.current
-        if (darkTheme) dynamicDarkColorScheme(context) else dynamicLightColorScheme(context)
-    } else {
-        rememberDynamicColorScheme(seedColor = seedColor, isDark = darkTheme)
+        // The android.R.color.system_* tokens are provided by a runtime overlay that can be
+        // incomplete or missing (e.g. early after boot or while the wallpaper changes).
+        // Material 3's dynamic*ColorScheme reads them unconditionally and throws
+        // NotFoundException, so fall back to the seed-derived scheme rather than crashing.
+        try {
+            return if (darkTheme) {
+                dynamicDarkColorScheme(context)
+            } else {
+                dynamicLightColorScheme(context)
+            }
+        } catch (_: Resources.NotFoundException) {
+            // Fall through to the static seed scheme below.
+        }
     }
+    return rememberDynamicColorScheme(seedColor = seedColor, isDark = darkTheme)
 }
 
 /**
